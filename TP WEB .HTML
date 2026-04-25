@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Calculateur d’Âge | Précis et Simple</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #1e2b3c 0%, #0f1a24 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        .card {
+            max-width: 600px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            border-radius: 2.5rem;
+            padding: 2rem 1.8rem;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.15);
+            transition: transform 0.2s ease;
+        }
+
+        .card:hover {
+            transform: scale(1.01);
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            text-align: center;
+            background: linear-gradient(135deg, #FFF, #c0e0ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .sub {
+            text-align: center;
+            color: #b9d9ff;
+            margin-bottom: 2rem;
+            font-weight: 400;
+            font-size: 0.95rem;
+            letter-spacing: 0.3px;
+        }
+
+        .input-group {
+            margin-bottom: 1.6rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: #eef5ff;
+            font-size: 1rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 1rem 1.2rem;
+            font-size: 1rem;
+            background: #f0f4fa;
+            border: none;
+            border-radius: 1.8rem;
+            outline: none;
+            transition: all 0.2s;
+            font-weight: 500;
+            color: #1e2b3c;
+            box-shadow: inset 0 1px 3px #0001, 0 0 0 2px transparent;
+        }
+
+        input:focus {
+            box-shadow: inset 0 1px 3px #0001, 0 0 0 3px #6ea8fe;
+            background: white;
+        }
+
+        button {
+            width: 100%;
+            background: #ffb347;
+            background: linear-gradient(95deg, #ff9a3c, #ff6a1a);
+            border: none;
+            padding: 1rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: white;
+            border-radius: 3rem;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 0.5rem;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.02);
+            box-shadow: 0 12px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        .result {
+            margin-top: 2rem;
+            background: rgba(0, 0, 0, 0.35);
+            border-radius: 1.8rem;
+            padding: 1.2rem;
+            text-align: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .age-number {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #FFE6C7, #FFB347);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            line-height: 1.2;
+        }
+
+        .age-detail {
+            color: #d9ecff;
+            font-size: 1rem;
+            margin-top: 0.7rem;
+            word-break: break-word;
+        }
+
+        .error {
+            color: #ffb4a2;
+            background: #5e1e1a80;
+            border-radius: 2rem;
+            padding: 0.6rem;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 1.8rem;
+            font-size: 0.7rem;
+            color: #b0c9e8;
+        }
+
+        @media (max-width: 480px) {
+            .card {
+                padding: 1.5rem;
+            }
+            h1 {
+                font-size: 1.6rem;
+            }
+            .age-number {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>📅 Calculateur d'Âge</h1>
+    <div class="sub">Entrez votre date de naissance, obtenez l’âge exact</div>
+
+    <div class="input-group">
+        <label>📆 Date de naissance</label>
+        <input type="date" id="birthdate" value="2000-06-15">
+    </div>
+
+    <button id="calcBtn">✨ Calculer mon âge ✨</button>
+
+    <div class="result" id="resultArea">
+        <span class="age-number" id="ageYears">—</span>
+        <div class="age-detail" id="agePrecise">Entrez une date et cliquez sur Calculer</div>
+    </div>
+    <footer>Précis à la seconde près (heure locale)</footer>
+</div>
+
+<script>
+    (function() {
+        const birthInput = document.getElementById('birthdate');
+        const calcBtn = document.getElementById('calcBtn');
+        const ageYearsSpan = document.getElementById('ageYears');
+        const agePreciseDiv = document.getElementById('agePrecise');
+
+        function calculateAge(birthDateString) {
+            const birth = new Date(birthDateString);
+            const today = new Date();
+
+            // Vérifier si la date est valide
+            if (isNaN(birth.getTime())) {
+                return { error: "Date de naissance invalide." };
+            }
+
+            // Vérifier si la date est dans le futur
+            if (birth > today) {
+                return { error: "La date de naissance ne peut pas être dans le futur. 😅" };
+            }
+
+            let years = today.getFullYear() - birth.getFullYear();
+            let months = today.getMonth() - birth.getMonth();
+            let days = today.getDate() - birth.getDate();
+            let hours = today.getHours() - birth.getHours();
+            let minutes = today.getMinutes() - birth.getMinutes();
+
+            // Ajustements pour les valeurs négatives
+            if (days < 0) {
+                months--;
+                // obtenir le nombre de jours du mois précédent
+                const lastMonthDate = new Date(today.getFullYear(), today.getMonth(), 0);
+                days += lastMonthDate.getDate();
+            }
+            if (months < 0) {
+                years--;
+                months += 12;
+            }
+            if (hours < 0) {
+                days--;
+                hours += 24;
+            }
+            if (minutes < 0) {
+                hours--;
+                minutes += 60;
+                if (hours < 0) {
+                    hours += 24;
+                    days--;
+                }
+            }
+
+            // Recalcul des jours si jours devient négatif après ajustement d'heures
+            if (days < 0) {
+                const prevMonth = new Date(today.getFullYear(), today.getMonth(), 0);
+                days += prevMonth.getDate();
+                months--;
+                if (months < 0) {
+                    months += 12;
+                    years--;
+                }
+            }
+
+            return {
+                years: years,
+                months: months,
+                days: days,
+                hours: hours,
+                minutes: minutes
+            };
+        }
+
+        function formatDetailed(age) {
+            let parts = [];
+            if (age.years > 0) parts.push(`${age.years} an${age.years > 1 ? 's' : ''}`);
+            if (age.months > 0) parts.push(`${age.months} mois`);
+            if (age.days > 0) parts.push(`${age.days} jour${age.days > 1 ? 's' : ''}`);
+            if (age.hours > 0 && age.years < 2) parts.push(`${age.hours} heure${age.hours > 1 ? 's' : ''}`);
+            if (age.minutes > 0 && age.years < 1 && days === 0) parts.push(`${age.minutes} minute${age.minutes > 1 ? 's' : ''}`);
+            
+            if (parts.length === 0) return "moins d'une minute";
+            return parts.join(', ');
+        }
+
+        function updateDisplay() {
+            const birthVal = birthInput.value;
+            if (!birthVal) {
+                ageYearsSpan.textContent = "?";
+                agePreciseDiv.textContent = "Veuillez sélectionner une date 📅";
+                return;
+            }
+
+            const age = calculateAge(birthVal);
+            if (age.error) {
+                ageYearsSpan.textContent = "⚠️";
+                agePreciseDiv.textContent = age.error;
+                return;
+            }
+
+            // Affichage principal : âge en années
+            const yearDisplay = age.years === 0 ? "< 1 an" : age.years;
+            ageYearsSpan.innerHTML = yearDisplay + (age.years === 1 ? " an" : (age.years > 1 ? " ans" : ""));
+
+            // Détail
+            const detailText = formatDetailed(age);
+            let extraInfo = `soit ${detailText}`;
+            if (age.years === 0 && age.months === 0 && age.days === 0 && age.hours < 1) {
+                extraInfo = `soit ${age.minutes} minute${age.minutes > 1 ? 's' : ''}`;
+            }
+            agePreciseDiv.innerHTML = `📌 Âge exact : ${extraInfo}`;
+        }
+
+        calcBtn.addEventListener('click', () => {
+            updateDisplay();
+        });
+
+        // Optionnel : déclencher le calcul au chargement si une date par défaut est présente
+        if (birthInput.value) {
+            updateDisplay();
+        }
+
+        // Petit plus : touche Entrée dans le champ déclenche le calcul
+        birthInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                updateDisplay();
+            }
+        });
+    })();
+</script>
+</body>
+</html>
